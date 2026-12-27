@@ -1,0 +1,4 @@
+.zsh_history
+known_hosts
+**/.ssh/id_*
+.env

@@ -1,6 +1,19 @@
-sh -c "$(wget -O- https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended
-git clone --depth=1 https://github.com/romkatv/powerlevel10k.git ~/.oh-my-zsh/custom/themes/powerlevel10k
-git clone --depth=1 https://github.com/zsh-users/zsh-autosuggestions ~/.oh-my-zsh/plugins/zsh-autosuggestions
-git clone --depth=1 https://github.com/zsh-users/zsh-syntax-highlighting.git ~/.oh-my-zsh/plugins/zsh-syntax-highlighting
-git clone --depth=1 https://github.com/zsh-users/zsh-history-substring-search ~/.oh-my-zsh/plugins/zsh-history-substring-search
-chsh -s $(which zsh)
+#!/bin/sh
+set -eu
+
+# Leave the user's login shell and existing clones unchanged.
+zsh_dir=${ZSH:-"$HOME/.oh-my-zsh"}
+custom=${ZSH_CUSTOM:-"$zsh_dir/custom"}
+install_repo() {
+    if [ -e "$2" ]; then
+        printf 'Keeping %s\n' "$2"
+    else
+        git clone --depth=1 "https://github.com/$1.git" "$2"
+    fi
+}
+install_repo ohmyzsh/ohmyzsh "$zsh_dir"
+mkdir -p "$custom/themes" "$custom/plugins"
+install_repo romkatv/powerlevel10k "$custom/themes/powerlevel10k"
+for plugin in zsh-autosuggestions zsh-syntax-highlighting zsh-history-substring-search; do
+    install_repo "zsh-users/$plugin" "$custom/plugins/$plugin"
+done

@@ -1,5 +1,12 @@
-ssh-keygen -t rsa -b 4096 -C "haroonsaifi2001@gmail.com" -N "" -f ~/.ssh/id_rsa
-eval "$(ssh-agent -s)"
-ssh-add ~/.ssh/id_rsa
-echo "Your SSH public key is:"
-cat ~/.ssh/id_rsa.pub
+#!/bin/sh
+set -eu
+
+umask 077
+mkdir -p "$HOME/.ssh"
+key="$HOME/.ssh/id_ed25519"
+if [ -e "$key" ] || [ -e "$key.pub" ]; then
+  echo "A key already exists at $key. Leaving it untouched." >&2
+  exit 1
+fi
+ssh-keygen -t ed25519 -f "$key"
+printf 'Public key saved to %s.pub\n' "$key"
